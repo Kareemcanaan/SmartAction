@@ -1,0 +1,90 @@
+package com.smartaction.app.presentation.main
+
+import android.os.Bundle
+import android.view.View
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.smartaction.app.databinding.ActivityMainBinding
+import com.smartaction.app.di.ViewModelFactory
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private val viewModel: MainViewModel by viewModels { ViewModelFactory.getInstance(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setupUI()
+        observeState()
+    }
+
+    private fun setupUI() {
+        binding.btnDownload.setOnClickListener {
+            viewModel.downloadModel()
+        }
+
+        binding.btnRetry.setOnClickListener {
+            viewModel.retryDownload()
+        }
+    }
+
+    private fun observeState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    updateUI(state)
+                }
+            }
+        }
+    }
+
+    private fun updateUI(state: MainUiState) {
+        when (state) {
+            is MainUiState.Checking -> {
+                binding.progressBar.visibility = View.VISIBLE
+                binding.tvStatus.text = "Checking model status..."
+                binding.btnDownload.visibility = View.GONE
+                binding.btnRetry.visibility = View.GONE
+                binding.tvError.visibility = View.GONE
+            }
+            is MainUiState.NeedsDownload -> {
+                binding.progressBar.visibility = View.GONE
+                binding.tvStatus.text = "Model needs to be downloaded"
+                binding.btnDownload.visibility = View.VISIBLE
+                binding.btnRetry.visibility = View.GONE
+                binding.tvError.visibility = View.GONE
+            }
+            is MainUiState.Downloading -> {
+                binding.progressBar.visibility = View.VISIBLE
+                binding.progressBar.isIndeterminate = false
+                binding.progressBar.progress = state.progress
+                binding.tvStatus.text = "Downloading model... ${state.progress}%"
+                binding.btnDownload.visibility = View.GONE
+                binding.btnRetry.visibility = View.GONE
+                binding.tvError.visibility = View.GONE
+            }
+            is MainUiState.Ready -> {
+                binding.progressBar.visibility = View.GONE
+                binding.tvStatus.text = "✓ Ready! Select text in any app to use SmartAction"
+                binding.btnDownload.visibility = View.GONE
+                binding.btnRetry.visibility = View.GONE
+                binding.tvError.visibility = View.GONE
+            }
+            is MainUiState.Error -> {
+                binding.progressBar.visibility = View.GONE
+                binding.tvStatus.text = "Error occurred"
+                binding.tvError.text = state.message
+                binding.tvError.visibility = View.VISIBLE
+                binding.btnDownload.visibility = View.GONE
+                binding.btnRetry.visibility = View.VISIBLE
+            }
+        }
+    }
+}
