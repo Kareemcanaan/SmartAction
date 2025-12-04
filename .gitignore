@@ -91,10 +91,8 @@ lint-results*.xml
 *.bin
 *.tflite
 
-# Keep only essential documentation
-# Ignore internal/verbose documentation files
-SUBMISSION_CHECKLIST.md
-PROJECT_COMPLETE.md
-GETTING_STARTED.md
-INDEX.md
-DIAGRAMS.md
+# Documentation - Keep only README.md and ARCHITECTURE.md
+# Ignore all other markdown files
+*.md
+!README.md
+!ARCHITECTURE.md

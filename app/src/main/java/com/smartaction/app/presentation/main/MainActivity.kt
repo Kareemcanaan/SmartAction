@@ -33,6 +33,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnRetry.setOnClickListener {
             viewModel.retryDownload()
         }
+
+        binding.btnSkip.setOnClickListener {
+            viewModel.skipDownload()
+        }
     }
 
     private fun observeState() {
@@ -50,14 +54,30 @@ class MainActivity : AppCompatActivity() {
             is MainUiState.Checking -> {
                 binding.progressBar.visibility = View.VISIBLE
                 binding.tvStatus.text = "Checking model status..."
+                binding.tvDescription.visibility = View.GONE
                 binding.btnDownload.visibility = View.GONE
+                binding.btnSkip.visibility = View.GONE
                 binding.btnRetry.visibility = View.GONE
                 binding.tvError.visibility = View.GONE
             }
             is MainUiState.NeedsDownload -> {
                 binding.progressBar.visibility = View.GONE
-                binding.tvStatus.text = "Model needs to be downloaded"
+                binding.tvStatus.text = "Enable AI Features?"
+                binding.tvDescription.text = "Download Gemma 2B model (~1.5GB) for on-device AI classification.\n\n✓ 100% private - no data sent to servers\n✓ Works offline after download\n✓ One-time download"
+                binding.tvDescription.visibility = View.VISIBLE
                 binding.btnDownload.visibility = View.VISIBLE
+                binding.btnSkip.visibility = View.VISIBLE
+                binding.btnRetry.visibility = View.GONE
+                binding.tvError.visibility = View.GONE
+            }
+            is MainUiState.Skipped -> {
+                binding.progressBar.visibility = View.GONE
+                binding.tvStatus.text = "AI Features Disabled"
+                binding.tvDescription.text = "The app will not process text selections without the AI model.\n\nYou can download it anytime from this screen."
+                binding.tvDescription.visibility = View.VISIBLE
+                binding.btnDownload.text = "Download Model Now"
+                binding.btnDownload.visibility = View.VISIBLE
+                binding.btnSkip.visibility = View.GONE
                 binding.btnRetry.visibility = View.GONE
                 binding.tvError.visibility = View.GONE
             }
@@ -66,23 +86,30 @@ class MainActivity : AppCompatActivity() {
                 binding.progressBar.isIndeterminate = false
                 binding.progressBar.progress = state.progress
                 binding.tvStatus.text = "Downloading model... ${state.progress}%"
+                binding.tvDescription.visibility = View.GONE
                 binding.btnDownload.visibility = View.GONE
+                binding.btnSkip.visibility = View.GONE
                 binding.btnRetry.visibility = View.GONE
                 binding.tvError.visibility = View.GONE
             }
             is MainUiState.Ready -> {
                 binding.progressBar.visibility = View.GONE
-                binding.tvStatus.text = "✓ Ready! Select text in any app to use SmartAction"
+                binding.tvStatus.text = "✓ Ready!"
+                binding.tvDescription.text = "Select text in any app to use SmartAction.\n\nThe app will appear in the text selection menu."
+                binding.tvDescription.visibility = View.VISIBLE
                 binding.btnDownload.visibility = View.GONE
+                binding.btnSkip.visibility = View.GONE
                 binding.btnRetry.visibility = View.GONE
                 binding.tvError.visibility = View.GONE
             }
             is MainUiState.Error -> {
                 binding.progressBar.visibility = View.GONE
                 binding.tvStatus.text = "Error occurred"
+                binding.tvDescription.visibility = View.GONE
                 binding.tvError.text = state.message
                 binding.tvError.visibility = View.VISIBLE
                 binding.btnDownload.visibility = View.GONE
+                binding.btnSkip.visibility = View.GONE
                 binding.btnRetry.visibility = View.VISIBLE
             }
         }

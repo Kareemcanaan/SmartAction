@@ -49,6 +49,10 @@ class MainViewModel(
     fun retryDownload() {
         downloadModel()
     }
+
+    fun skipDownload() {
+        _uiState.value = MainUiState.Skipped
+    }
 }
 
 sealed class MainUiState {
@@ -56,5 +60,6 @@ sealed class MainUiState {
     object NeedsDownload : MainUiState()
     data class Downloading(val progress: Int) : MainUiState()
     object Ready : MainUiState()
+    object Skipped : MainUiState()
     data class Error(val message: String) : MainUiState()
 }

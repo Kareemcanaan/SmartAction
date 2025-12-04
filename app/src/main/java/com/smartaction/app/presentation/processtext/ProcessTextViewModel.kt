@@ -10,11 +10,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class ProcessTextViewModel(
     private val classifyTextUseCase: ClassifyTextUseCase,
     private val checkSensitiveDataUseCase: CheckSensitiveDataUseCase,
-    private val resultCache: ResultCache
+    private val resultCache: ResultCache,
+    private val modelRepository: com.smartaction.app.domain.repository.ModelRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ProcessTextUiState>(ProcessTextUiState.Idle)
@@ -24,6 +26,12 @@ class ProcessTextViewModel(
 
     fun setPrivacyCheck(enabled: Boolean) {
         privacyCheckEnabled = enabled
+    }
+
+    fun isModelAvailable(): Boolean {
+        return runBlocking {
+            modelRepository.isModelDownloaded()
+        }
     }
 
     fun processText(text: String) {

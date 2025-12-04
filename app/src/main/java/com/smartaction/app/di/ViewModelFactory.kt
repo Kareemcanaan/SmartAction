@@ -47,7 +47,8 @@ class ViewModelFactory private constructor(
                 ProcessTextViewModel(
                     classifyTextUseCase,
                     checkSensitiveDataUseCase,
-                    resultCache
+                    resultCache,
+                    modelRepository
                 ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

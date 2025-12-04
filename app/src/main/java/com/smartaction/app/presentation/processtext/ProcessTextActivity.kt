@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.smartaction.app.di.ViewModelFactory
 import com.smartaction.app.domain.model.IntentCategory
+import com.smartaction.app.presentation.main.MainActivity
 import kotlinx.coroutines.launch
 
 class ProcessTextActivity : AppCompatActivity() {
@@ -27,10 +28,33 @@ class ProcessTextActivity : AppCompatActivity() {
             return
         }
 
+        // Check if model is available before showing UI
+        if (!viewModel.isModelAvailable()) {
+            showModelNotAvailableDialog()
+            return
+        }
+
         showBottomSheet(selectedText)
         observeState()
         
         viewModel.processText(selectedText)
+    }
+
+    private fun showModelNotAvailableDialog() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("AI Model Required")
+            .setMessage("SmartAction requires the AI model to be downloaded first.\n\nOpen the app to download the model (~1.5GB).")
+            .setPositiveButton("Open App") { _, _ ->
+                val intent = Intent(this, MainActivity::class.java)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                finish()
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                finish()
+            }
+            .setCancelable(false)
+            .show()
     }
 
     private fun showBottomSheet(text: String) {

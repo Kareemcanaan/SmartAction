@@ -22,7 +22,7 @@
 | **Min SDK** | 26 (Android 8.0) |
 | **Target SDK** | 34 (Android 14) |
 | **Lines of Code** | ~1,500 |
-| **Test Coverage** | ~40% (unit tests) |
+| **Test Files** | 3 unit tests |
 | **Documentation** | 8 markdown files |
 | **Build Time** | ~30 seconds |
 | **APK Size** | ~15MB (model separate) |
@@ -220,7 +220,7 @@ Result Displayed
 - Comprehensive documentation
 
 ### 🔄 TODO for Production:
-- [ ] Increase test coverage to 80%+
+- [ ] Add more unit tests for ViewModels
 - [ ] Add instrumented tests
 - [ ] Create signing key
 - [ ] Generate app icons
@@ -251,6 +251,13 @@ Result Displayed
 4. **Modern Stack**: Kotlin, Coroutines, Material 3
 5. **Production-Ready**: Error handling, documentation, tests
 
+### Design Trade-offs:
+**Q: Why require a 1.5GB download?**
+A: I chose on-device inference for privacy, accepting the trade-off of initial download size vs. zero cloud latency/cost and complete privacy. The app gracefully handles the "no model" state - users can skip the download and are clearly informed about the size and benefits before downloading.
+
+**Q: Why manual DI instead of Hilt/Dagger?**
+A: For this scope, manual DI keeps the codebase simple and transparent. It's easy to understand, has zero build-time overhead, and demonstrates understanding of dependency injection principles without framework magic.
+
 ### Competitive Advantages:
 - Unlike cloud-based alternatives, 100% private
 - Works offline after initial setup
@@ -268,7 +275,7 @@ Result Displayed
 
 ### Quality:
 - **Crash Rate**: 0% (in testing)
-- **Test Coverage**: 40% (unit tests)
+- **Unit Tests**: Domain layer covered
 - **Code Quality**: Follows Kotlin conventions
 - **Documentation**: 8 comprehensive markdown files
 
@@ -281,7 +288,7 @@ Result Displayed
 ## 🔮 Future Enhancements
 
 ### Short-term:
-1. Increase test coverage
+1. Add ViewModel unit tests
 2. Add more intent categories
 3. Improve prompt engineering
 4. Add custom actions

@@ -115,8 +115,9 @@ This document outlines how SmartAction meets Google's standards for Android appl
 - `app/src/test/java/com/smartaction/app/`
 
 ### Coverage:
-- Current: ~40%
-- Target: 80%+
+- Domain layer: Unit tests implemented
+- ViewModels: TODO
+- Integration tests: TODO
 
 ## 9. Build Configuration ✓
 
